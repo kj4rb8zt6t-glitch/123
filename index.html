@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Конспект"/>
+  <meta name="theme-color" content="#1a1a1a"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon.svg"/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <title>ЕГЭ — Умный конспект</title>
+  <style>
+    :root {
+      --bg: #f0ede8;
+      --card: #ffffff;
+      --dark: #1a1a1a;
+      --muted: #888;
+      --border: #e5e0d8;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100dvh;
+      padding-bottom: calc(80px + var(--safe-bottom));
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--dark);
+      padding: calc(var(--safe-top) + 16px) 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+    .header-title { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .header-tag { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+
+    /* SUBJECT TABS */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 0;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 10px 10px 0 0;
+      border: none;
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #666;
+      transition: all 0.2s;
+    }
+    .tab.active { color: #fff; }
+
+    /* ACCENT LINE */
+    .accent-line { height: 3px; }
+
+    /* CONTENT */
+    .content { padding: 16px 16px 0; }
+
+    /* TOPIC BOX */
+    .topic-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-width: 2px;
+      border-style: solid;
+    }
+    .topic-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .topic-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-family: 'Manrope', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--dark);
+      background: transparent;
+      caret-color: currentColor;
+    }
+    .topic-input::placeholder { color: #ccc; font-weight: 400; }
+
+    /* HINT */
+    .hint {
+      border-radius: 0 10px 10px 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-left: 4px solid;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .hint strong { font-weight: 800; }
+
+    /* SECTION */
+    .section {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .section.highlight { border-width: 1.5px; }
+    .section-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: 'Manrope', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--dark);
+      background: transparent;
+      min-height: 60px;
+    }
+    .section textarea::placeholder { color: #ccc; }
+
+    /* FORMULA TABLE */
+    .formula-block { display: flex; flex-direction: column; gap: 8px; }
+    .formula-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .formula-row-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      background: #f7f5f2;
+      border-bottom: 1px solid var(--border);
+    }
+    .formula-col-label {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #999;
+      padding: 5px 8px;
+      text-transform: uppercase;
+      border-right: 1px solid var(--border);
+    }
+    .formula-col-label:last-child { border-right: none; }
+    .formula-row-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .formula-input {
+      border: none;
+      outline: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 8px;
+      background: transparent;
+      color: var(--dark);
+      border-right: 1px solid var(--border);
+      min-height: 42px;
+      resize: none;
+      width: 100%;
+    }
+    .formula-input:last-child { border-right: none; }
+    .formula-input::placeholder { color: #ccc; font-size: 11px; }
+    .add-formula-btn {
+      background: none;
+      border: 1.5px dashed #ddd;
+      border-radius: 10px;
+      padding: 8px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
+      color: #aaa;
+      cursor: pointer;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* SELFCHECK */
+    .selfcheck {
+      background: #fffbf0;
+      border: 1.5px solid #f0d060;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .selfcheck-title {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #b8860b;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .check-item:last-child { margin-bottom: 0; }
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid #e8c84a;
+      background: #fff;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      margin-top: 1px;
+    }
+    .check-box.checked { background: #27ae60; border-color: #27ae60; }
+    .check-box.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 800; }
+    .check-text {
+      font-size: 13px;
+      line-height: 1.4;
+      color: #555;
+      transition: all 0.15s;
+    }
+    .check-text.done { color: #27ae60; text-decoration: line-through; }
+    .all-done {
+      margin-top: 10px;
+      color: #27ae60;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      background: var(--dark);
+      padding: 10px 20px calc(10px + var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+    }
+    .timer-text { font-size: 11px; color: #888; }
+    .save-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 20px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .save-btn:active { opacity: 0.7; }
+
+    /* SAVED TOAST */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #27ae60;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="header" id="header">
+  <div class="header-top">
+    <div class="header-title">Умный конспект</div>
+    <div class="header-tag">ЕГЭ 2026</div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+<div class="accent-line" id="accentLine"></div>
+
+<div class="content" id="content"></div>
+
+<div class="bottom-bar">
+  <div class="timer-text">⏱ Один раздел — не больше 25 мин</div>
+  <button class="save-btn" id="saveBtn" onclick="saveNote()">Сохранить</button>
+</div>
+
+<div class="toast" id="toast">✓ Сохранено</div>
+
+<script>
+const SUBJECTS = {
+  russian: {
+    label: 'Русский', emoji: '📝',
+    color: '#c0392b', light: '#fdf0ef',
+    hint: 'Прочитай раздел целиком без ручки. Закрой файл. Потом заполняй своими словами — не копируй.',
+    sections: [
+      { id: 'essence', label: 'Суть правила', placeholder: 'Своими словами, 1–2 строки. Без копирования.', rows: 3 },
+      { id: 'why', label: 'Почему именно так', placeholder: 'Логика: откуда это берётся, зачем это правило существует.', rows: 3 },
+      { id: 'example', label: 'Мой пример', placeholder: 'Придумай сам — не из учебника. Если можешь придумать — значит понял.', rows: 3 },
+      { id: 'mustlearn', label: '🔴 Учить наизусть', placeholder: 'Исключения, слова-исключения, приставки/суффиксы не по правилу.', rows: 3, highlight: true },
+      { id: 'traps', label: '⚠️ Частые ошибки', placeholder: 'Где легко ошибиться? На что похоже, но не то?', rows: 2 },
+      { id: 'done', label: '✅ Практика сделана', placeholder: 'Номера заданий / тест / упражнение', rows: 1 },
+    ],
+    selfcheck: ['Могу объяснить правило без подсказки?','Придумал свой пример?','Знаю все исключения?','Понимаю почему так, а не иначе?'],
+    formulaTable: false,
+  },
+  math: {
+    label: 'Математика', emoji: '📐',
+    color: '#1a5276', light: '#eaf4fb',
+    hint: 'Прочитай раздел без ручки. Заполняй своими словами. Запиши откуда берётся каждая формула — тогда не забудешь.',
+    sections: [
+      { id: 'essence', label: 'Суть темы', placeholder: 'Что вообще тут происходит? Своими словами.', rows: 3 },
+      { id: 'why', label: 'Откуда это берётся', placeholder: 'Как выводится? Из чего следует? Знаешь вывод — не забудешь.', rows: 3 },
+      { id: 'diff', label: 'Чем отличаются похожие', placeholder: 'Формула А — когда? Формула Б — когда? В чём разница?', rows: 3 },
+      { id: 'mustlearn', label: '🔴 Учить наизусть', placeholder: 'Только невыводимое: базовые формулы, константы, определения.', rows: 3, highlight: true },
+      { id: 'example', label: 'Мой пример задачи', placeholder: 'Реши одну задачу и запиши ход решения кратко.', rows: 3 },
+      { id: 'traps', label: '⚠️ Частые ошибки', placeholder: 'Где легко потерять знак, перепутать формулу, забыть условие?', rows: 2 },
+      { id: 'done', label: '✅ Практика сделана', placeholder: 'Задания из сборника / вариант №...', rows: 1 },
+    ],
+    selfcheck: ['Могу вывести формулу из базовой?','Знаю когда какую формулу применять?','Решил хотя бы одну задачу?','Понимаю что означает каждая буква?'],
+    formulaTable: true, formulaLabel: 'Формулы раздела',
+  },
+  physics: {
+    label: 'Физика', emoji: '⚡',
+    color: '#196f3d', light: '#eafaf1',
+    hint: 'Прочитай раздел без ручки. Сначала объясни явление словами — потом переходи к формулам.',
+    sections: [
+      { id: 'essence', label: 'Суть закона / явления', placeholder: 'Что происходит физически? Объясни без формул — словами.', rows: 3 },
+      { id: 'why', label: 'Откуда берётся', placeholder: 'Как вывести из базового? Из каких законов следует?', rows: 3 },
+      { id: 'when', label: 'Когда какую формулу', placeholder: 'Дано A — используешь формулу 1. Дано B — формулу 2. Мини-алгоритм.', rows: 3 },
+      { id: 'mustlearn', label: '🔴 Учить наизусть', placeholder: 'Константы (g, c, e...), единицы измерения, невыводимые формулы.', rows: 3, highlight: true },
+      { id: 'meaning', label: '🌍 Физический смысл', placeholder: 'Как выглядит в реальности? Где встречается в жизни?', rows: 2 },
+      { id: 'traps', label: '⚠️ Частые ошибки', placeholder: 'Перевод единиц, знаки, направление векторов — что идёт не так?', rows: 2 },
+      { id: 'done', label: '✅ Практика сделана', placeholder: 'Задачи / номера / вариант', rows: 1 },
+    ],
+    selfcheck: ['Могу объяснить явление словами?','Знаю физический смысл формулы?','Могу составить алгоритм решения задачи?','Знаю константы наизусть?'],
+    formulaTable: true, formulaLabel: 'Формулы темы',
+  },
+  informatics: {
+    label: 'Информатика', emoji: '💻',
+    color: '#6c3483', light: '#f5eef8',
+    hint: 'Прочитай раздел без ручки. Объясни алгоритм пошагово словами. Потом — код или трассировка.',
+    sections: [
+      { id: 'essence', label: 'Суть темы', placeholder: 'Что это такое? Объясни как другу, который не знает.', rows: 3 },
+      { id: 'how', label: 'Как это работает', placeholder: 'Пошагово: что происходит внутри? Алгоритм / логика / принцип.', rows: 3 },
+      { id: 'example', label: 'Мой пример / трассировка', placeholder: 'Напиши пример кода или пройди алгоритм вручную на конкретных числах.', rows: 4 },
+      { id: 'mustlearn', label: '🔴 Учить наизусть', placeholder: 'Таблицы, степени двойки, ASCII-коды, синтаксис языка.', rows: 3, highlight: true },
+      { id: 'traps', label: '⚠️ Частые ошибки', placeholder: 'Off-by-one ошибки, путаница в системах счисления, логические операторы...', rows: 2 },
+      { id: 'done', label: '✅ Практика сделана', placeholder: 'Задания / написал код / разобрал вариант', rows: 1 },
+    ],
+    selfcheck: ['Могу объяснить алгоритм пошагово?','Написал или разобрал пример кода?','Могу трассировать вручную?','Знаю типичные ловушки задания?'],
+    formulaTable: true, formulaLabel: 'Формулы / шаблоны кода / системы счисления',
+  }
+};
+
+let currentSubject = 'russian';
+let checks = {};
+let formulaRows = {};  // { subjectKey: { topicKey: [ {f,w,s}, ... ] } }
+
+function getStorageKey(subject, topic) {
+  return `ege_${subject}_${topic || '__notopic__'}`;
+}
+
+function loadNote(subject, topic) {
+  try {
+    const raw = localStorage.getItem(getStorageKey(subject, topic));
+    return raw ? JSON.parse(raw) : {};
+  } catch { return {}; }
+}
+
+function saveNote() {
+  const topic = document.getElementById('topicInput').value.trim();
+  const subject = currentSubject;
+  const data = {};
+  
+  SUBJECTS[subject].sections.forEach(sec => {
+    const el = document.getElementById(`sec_${sec.id}`);
+    if (el) data[sec.id] = el.value;
+  });
+
+  // Save formula rows
+  const frKey = `${subject}_${topic || '__notopic__'}`;
+  if (formulaRows[frKey]) {
+    data.__formulas = formulaRows[frKey];
+  } else {
+    // Read from DOM
+    const rows = [];
+    document.querySelectorAll('.formula-row-data').forEach(row => {
+      rows.push({
+        f: row.querySelector('.fi-formula').value,
+        w: row.querySelector('.fi-when').value,
+        s: row.querySelector('.fi-source').value,
+      });
+    });
+    if (rows.length) data.__formulas = rows;
+  }
+
+  data.__checks = checks;
+  data.__topic = topic;
+
+  try {
+    localStorage.setItem(getStorageKey(subject, topic), JSON.stringify(data));
+    // Also save list of topics for this subject
+    const topicsKey = `ege_topics_${subject}`;
+    const topics = JSON.parse(localStorage.getItem(topicsKey) || '[]');
+    if (topic && !topics.includes(topic)) {
+      topics.push(topic);
+      localStorage.setItem(topicsKey, JSON.stringify(topics));
+    }
+  } catch(e) {}
+
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function makeFormulaTable(subj, existingRows) {
+  const rows = existingRows || [{f:'',w:'',s:''}];
+  const frKey = `${currentSubject}_${document.getElementById('topicInput')?.value || ''}`;
+  formulaRows[frKey] = rows;
+
+  const container = document.createElement('div');
+  container.className = 'section';
+  container.innerHTML = `<div class="section-label" style="color:#999">📊 ${subj.formulaLabel}</div><div class="formula-block" id="formulaBlock"></div>`;
+  
+  function renderRows() {
+    const block = container.querySelector('#formulaBlock');
+    block.innerHTML = '';
+    const currentRows = formulaRows[frKey];
+    currentRows.forEach((row, i) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'formula-row formula-row-data';
+      rowEl.innerHTML = `
+        <div class="formula-row-header">
+          <div class="formula-col-label">Формула</div>
+          <div class="formula-col-label">Когда применять</div>
+          <div class="formula-col-label">Откуда / связь</div>
+        </div>
+        <div class="formula-row-inputs">
+          <textarea class="formula-input fi-formula" placeholder="F = ma" rows="2">${row.f||''}</textarea>
+          <textarea class="formula-input fi-when" placeholder="Если известны m и a..." rows="2">${row.w||''}</textarea>
+          <textarea class="formula-input fi-source" placeholder="Из 2 закона Ньютона..." rows="2">${row.s||''}</textarea>
+        </div>`;
+      rowEl.querySelectorAll('textarea').forEach(ta => {
+        ta.addEventListener('input', () => {
+          currentRows[i] = {
+            f: rowEl.querySelector('.fi-formula').value,
+            w: rowEl.querySelector('.fi-when').value,
+            s: rowEl.querySelector('.fi-source').value,
+          };
+        });
+      });
+      block.appendChild(rowEl);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-formula-btn';
+    addBtn.textContent = '+ добавить строку';
+    addBtn.onclick = () => {
+      currentRows.push({f:'',w:'',s:''});
+      renderRows();
+    };
+    block.appendChild(addBtn);
+  }
+  renderRows();
+  return container;
+}
+
+function renderContent(subject, savedData) {
+  const subj = SUBJECTS[subject];
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+  checks = savedData.__checks || {};
+
+  // Topic box
+  const topicBox = document.createElement('div');
+  topicBox.className = 'topic-box';
+  topicBox.style.borderColor = subj.color;
+  topicBox.innerHTML = `
+    <div class="topic-label" style="color:${subj.color}">Тема / Раздел</div>
+    <input class="topic-input" id="topicInput" placeholder="Например: «Производная сложной функции»" value="${savedData.__topic || ''}"/>`;
+  content.appendChild(topicBox);
+
+  // Hint
+  const hint = document.createElement('div');
+  hint.className = 'hint';
+  hint.style.cssText = `background:${subj.light};border-color:${subj.color}`;
+  hint.innerHTML = `<strong style="color:${subj.color}">Как работать:</strong> ${subj.hint}`;
+  content.appendChild(hint);
+
+  // Sections
+  subj.sections.forEach(sec => {
+    const el = document.createElement('div');
+    el.className = 'section' + (sec.highlight ? ' highlight' : '');
+    if (sec.highlight) el.style.borderColor = subj.color;
+    el.innerHTML = `
+      <div class="section-label" style="color:${sec.highlight ? subj.color : '#999'}">${sec.label}</div>
+      <textarea id="sec_${sec.id}" placeholder="${sec.placeholder}" rows="${sec.rows}">${savedData[sec.id] || ''}</textarea>`;
+    content.appendChild(el);
+  });
+
+  // Formula table
+  if (subj.formulaTable) {
+    const existingFormulas = savedData.__formulas || null;
+    content.appendChild(makeFormulaTable(subj, existingFormulas));
+  }
+
+  // Self-check
+  const sc = document.createElement('div');
+  sc.className = 'selfcheck';
+  sc.innerHTML = `<div class="selfcheck-title">Самопроверка — понял ли?</div>`;
+  subj.selfcheck.forEach((q, i) => {
+    const item = document.createElement('div');
+    item.className = 'check-item';
+    item.innerHTML = `
+      <div class="check-box${checks[i] ? ' checked' : ''}" id="cb_${i}"></div>
+      <div class="check-text${checks[i] ? ' done' : ''}" id="ct_${i}">${q}</div>`;
+    item.onclick = () => {
+      checks[i] = !checks[i];
+      document.getElementById(`cb_${i}`).className = 'check-box' + (checks[i] ? ' checked' : '');
+      document.getElementById(`ct_${i}`).className = 'check-text' + (checks[i] ? ' done' : '');
+      const allDone = Object.values(checks).filter(Boolean).length === subj.selfcheck.length;
+      document.getElementById('allDoneMsg').style.display = allDone ? 'block' : 'none';
+    };
+    sc.appendChild(item);
+  });
+  const allDoneMsg = document.createElement('div');
+  allDoneMsg.className = 'all-done';
+  allDoneMsg.id = 'allDoneMsg';
+  allDoneMsg.textContent = '✓ Тема проработана!';
+  const allDone = Object.values(checks).filter(Boolean).length === subj.selfcheck.length && subj.selfcheck.length > 0;
+  allDoneMsg.style.display = allDone ? 'block' : 'none';
+  sc.appendChild(allDoneMsg);
+  content.appendChild(sc);
+}
+
+function switchSubject(key) {
+  currentSubject = key;
+  checks = {};
+  
+  // Update tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    const active = t.dataset.key === key;
+    t.classList.toggle('active', active);
+    t.style.background = active ? SUBJECTS[key].color : 'transparent';
+  });
+  document.getElementById('accentLine').style.background = SUBJECTS[key].color;
+  document.getElementById('saveBtn').style.background = SUBJECTS[key].color;
+
+  renderContent(key, {});
+}
+
+function initTabs() {
+  const tabs = document.getElementById('tabs');
+  Object.entries(SUBJECTS).forEach(([key, s]) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (key === currentSubject ? ' active' : '');
+    btn.dataset.key = key;
+    btn.textContent = s.emoji + ' ' + s.label;
+    if (key === currentSubject) btn.style.background = s.color;
+    btn.onclick = () => switchSubject(key);
+    tabs.appendChild(btn);
+  });
+  document.getElementById('accentLine').style.background = SUBJECTS[currentSubject].color;
+  document.getElementById('saveBtn').style.background = SUBJECTS[currentSubject].color;
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+initTabs();
+renderContent(currentSubject, {});
+</script>
+</body>
+</html>

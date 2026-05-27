@@ -1,0 +1,18 @@
+{
+  "name": "ЕГЭ Умный конспект",
+  "short_name": "Конспект",
+  "description": "Умный шаблон для подготовки к ЕГЭ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a1a1a",
+  "theme_color": "#1a1a1a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
